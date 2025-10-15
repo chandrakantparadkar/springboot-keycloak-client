@@ -1,0 +1,11 @@
+
+spring:
+  application:
+    name: springboot-keycloak-client
+server:
+  port: 8083
+
+keycloak:
+  token-url: http://localhost:8080/realms/{realm}/protocol/openid-connect/token
+  client-id: account
+  client-secret: ''
