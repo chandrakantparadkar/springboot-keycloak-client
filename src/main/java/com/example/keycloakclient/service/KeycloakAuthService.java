@@ -16,19 +16,13 @@ import java.util.*;
 @Service
 public class KeycloakAuthService {
 
-    @Value("${keycloak.token-url}")
-    private String tokenUrl;
-
-    @Value("${keycloak.client-id}")
-    private String clientId;
-
-    @Value("${keycloak.client-secret}")
-    private String clientSecret;
+    @Value("${keycloak.base-url}")
+    private String baseUrl; // http://localhost:8080
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public Map<String, Object> authenticate(String realm, AuthRequest request) throws ParseException {
-        String url = tokenUrl.replace("{realm}", realm);
+    public Map<String, Object> authenticate(String realm, String clientId, String clientSecret, AuthRequest request) throws ParseException {
+        String url = baseUrl + "/realms/" + realm + "/protocol/openid-connect/token";
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -48,9 +42,7 @@ public class KeycloakAuthService {
             body.append(e.getKey()).append("=").append(e.getValue());
         }
 
-        HttpEntity<String> entity = new HttpEntity<>(body.toString(), headers);
-        ResponseEntity<TokenResponse> response = restTemplate.exchange(url, HttpMethod.POST, entity, TokenResponse.class);
-
+        ResponseEntity<TokenResponse> response = restTemplate.exchange(url, HttpMethod.POST, new HttpEntity<>(body.toString(), headers), TokenResponse.class);
         if (response.getStatusCode() == HttpStatus.OK && response.getBody() != null) {
             String token = response.getBody().getAccessToken();
             SignedJWT jwt = SignedJWT.parse(token);

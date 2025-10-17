@@ -1,11 +1,16 @@
-
 spring:
   application:
     name: springboot-keycloak-client
 server:
   port: 8083
 
+# === Keycloak Admin (for provisioning) ===
 keycloak:
-  token-url: http://localhost:8080/realms/{realm}/protocol/openid-connect/token
-  client-id: account
-  client-secret: ''
+  base-url: http://localhost:8080
+  admin:
+    token-url: http://localhost:8080/realms/master/protocol/openid-connect/token
+    username: admin
+    password: admin
+
+# === Token decoding sample ===
+# When calling /api/auth/{realm}, we use the built-in 'account' client by default (public).
